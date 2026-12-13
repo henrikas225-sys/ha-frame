@@ -7,7 +7,7 @@ class Base extends HTMLElement {
   connectedCallback(){this.connect()}
   disconnectedCallback(){
     this.token=null; this.conn=null; this.unsubscribe?.(); this.unsubscribe=null;
-    clearTimeout(this.retry); this.stop?.();
+    this.stop?.();
   }
   set hass(h){this.h=h; this.connect(); this.refresh?.()}
   connect(){
@@ -21,16 +21,28 @@ class Base extends HTMLElement {
         if(token===this.token && (!this.data||data.rev>=this.data.rev))this.receive(data);
       }catch(e){if(token===this.token)this.error(e)}
     };
-    conn.subscribeEvents(read,'panel_frame_updated').then(off=>{
-      if(token!==this.token){off();return}
-      const ready=()=>read();
-      conn.addEventListener?.('ready',ready);
-      this.unsubscribe=()=>{off();conn.removeEventListener?.('ready',ready)};
-      read();
-    }).catch(e=>{
+    // Reading the album must never depend on permission to watch HA's event bus.
+    let off, poll;
+    const ready=()=>read();
+    const visible=()=>{if(!document.hidden)read()};
+    const fallback=()=>{
       if(token!==this.token)return;
-      this.error(e);this.retry=setTimeout(()=>{if(this.token===token){this.conn=null;this.connect()}},5000);
-    });
+      poll=setInterval(visible,60000);
+      document.addEventListener('visibilitychange',visible);
+    };
+    conn.addEventListener?.('ready',ready);
+    this.unsubscribe=()=>{
+      clearInterval(poll);
+      document.removeEventListener('visibilitychange',visible);
+      conn.removeEventListener?.('ready',ready);
+      off?.();
+    };
+    read();
+    if(!this.h.user?.is_admin){fallback();return}
+    Promise.resolve().then(()=>conn.subscribeEvents(read,'panel_frame_updated')).then(cancel=>{
+      if(token!==this.token){cancel();return}
+      off=cancel;
+    }).catch(fallback);
   }
 }
 class FrameCard extends Base {

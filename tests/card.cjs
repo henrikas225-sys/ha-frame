@@ -34,3 +34,18 @@ const data={rev:0,entity:'weather.forecast_home',night:55,photo:20,weather:20,ev
  assert.deepEqual(card.order,[null]);assert.equal(card.weather.hidden,false);
  console.log('PASS: preload, 12 slides, wrap, cadence, night, empty album');
 })().finally(()=>card.stop());
+
+async function accessTest(admin){
+ const view=new tags['frame-card']();
+ let reads=0,events=0,errors=0;
+ view.receive=()=>reads++;
+ view.error=()=>errors++;
+ view.hass={user:{is_admin:admin},states:{},callWS:async()=>data,
+  connection:{subscribeEvents:async()=>{events++;throw new Error('Unauthorized')}}};
+ await new Promise(resolve=>setImmediate(resolve));
+ view.disconnectedCallback();
+ assert.equal(reads,1);
+ assert.equal(events,admin?1:0);
+ assert.equal(errors,0);
+}
+Promise.all([accessTest(false),accessTest(true)]).then(()=>console.log('PASS non-admin and rejected event subscription'));

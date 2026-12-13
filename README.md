@@ -2,7 +2,7 @@
 
 # Frame for Home Assistant
 
-Manage a weather and photo slideshow for a small wall display. Preview build 0.1.1.
+Manage a weather and photo slideshow for a small wall display. Preview build 0.1.2.
 
 ## Install using Home Assistant Marketplace
 
@@ -38,3 +38,5 @@ Use arrows or drag tiles to reorder. Hide retains a photo. Delete permanently re
 Gallery management requires an administrator. All authenticated users can request active photos. Disabled photos remain accessible to admins. Images are part of HA storage and may appear in backups. Protect those backups. Assets contain no personal images. The album is stored as a single record, so edits rewrite it. Inventory and images are fetched separately over the authenticated HA connection.
 
 Run `node tests/card.cjs` and `python tests/images.py` (Pillow). These isolated checks do not replace testing installation, uploads and display on real hardware. Test on a separate dashboard before switching an existing panel.
+
+Wall displays can use a non-admin account. Active photos load immediately. Non-admin clients refresh album metadata every minute while visible and on reconnect. Editing remains admin-only.
