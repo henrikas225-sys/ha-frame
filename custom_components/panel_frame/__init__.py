@@ -111,7 +111,7 @@ async def edit(hass, connection, msg):
 
 async def async_setup_entry(hass, entry):
     module = "/panel-frame-assets/frame.js"
-    url = module + "?v=0.1.2"
+    url = module + "?v=0.1.3"
     if DOMAIN not in hass.data:
         store = Store(hass, 1, DOMAIN)
         data = await store.async_load() or {
@@ -125,10 +125,28 @@ async def async_setup_entry(hass, entry):
         hass.data[DOMAIN] = {"store": store, "data": data, "lock": asyncio.Lock()}
         for command in (get_album, get_image, edit):
             ws.async_register_command(hass, command)
+    await _register_panel(hass, entry, url)
+    frontend.add_extra_js_url(hass, url)
+    entry.async_on_unload(entry.add_update_listener(_update_panel))
+    return True
+
+
+async def _register_panel(hass, entry, url):
+    visible = entry.options.get("show_in_sidebar", False)
     await panel_custom.async_register_panel(
         hass=hass, frontend_url_path="panel-frame", webcomponent_name="panel-frame-admin",
-        sidebar_title="Frame", sidebar_icon="mdi:image-multiple-outline",
+        sidebar_title="Frame" if visible else None,
+        sidebar_icon="mdi:image-multiple-outline",
         module_url=url, embed_iframe=False, require_admin=True,
     )
-    frontend.add_extra_js_url(hass, url)
-    return True
+    hass.data[DOMAIN]["panel_url"] = url
+    hass.data[DOMAIN]["sidebar_visible"] = visible
+
+
+async def _update_panel(hass, entry):
+    """Only re-register the navigation entry. Keep active clients and storage intact."""
+    state = hass.data[DOMAIN]
+    if state["sidebar_visible"] == entry.options.get("show_in_sidebar", False):
+        return
+    frontend.async_remove_panel(hass, "panel-frame")
+    await _register_panel(hass, entry, state["panel_url"])

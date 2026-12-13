@@ -2,7 +2,7 @@
 
 # Frame for Home Assistant
 
-Manage a weather and photo slideshow for a small wall display. Preview build 0.1.2.
+Manage a weather and photo slideshow for a small wall display. Preview build 0.1.3.
 
 ## Install using Home Assistant Marketplace
 
@@ -10,7 +10,7 @@ Manage a weather and photo slideshow for a small wall display. Preview build 0.1
 
 1. Open the link above as an administrator in Home Assistant 2026.11 or later. If the project is missing, use **Settings → Marketplace → Add from link** and paste [https://github.com/henrikas225-sys/ha-frame](https://github.com/henrikas225-sys/ha-frame). Choose **Integration** if prompted.
 2. Select **Install** and confirm setup. If you closed setup, open **Settings → Devices & services → Add integration → Frame**.
-3. Refresh your browser or reopen Companion and select **Frame** in the sidebar. The integration registers its own frontend. No ZIP extraction or manual JavaScript registration is required.
+3. Refresh your browser or reopen Companion and open **Settings → Devices & services → Frame → Configure → Open gallery**. The panel (`/panel-frame`) is hidden from the sidebar by default, including on upgrade. Enable **Show in sidebar** and save to restore the shortcut without restarting. The integration registers its own frontend. No ZIP extraction or manual JavaScript registration is required.
 
 For updates use **Settings → Updates**. Restart Home Assistant when prompted and refresh open clients.
 

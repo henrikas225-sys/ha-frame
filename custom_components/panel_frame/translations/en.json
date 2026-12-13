@@ -1,1 +1,24 @@
-{"config":{"step":{"user":{"title":"Frame","description":"Add the Frame gallery and slideshow card. Signed-in Home Assistant users can view active photos. Only administrators can manage the album."}},"abort":{"already_configured":"Frame is already configured."}}}
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Frame",
+        "description": "Add the Frame gallery and slideshow card. Signed-in Home Assistant users can view active photos. Only administrators can manage the album."
+      }
+    },
+    "abort": {
+      "already_configured": "Frame is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frame",
+        "description": "[Open gallery](/panel-frame)\n\nSave changes before opening the panel. Sidebar visibility applies to all eligible users.",
+        "data": {
+          "show_in_sidebar": "Show in sidebar"
+        }
+      }
+    }
+  }
+}
