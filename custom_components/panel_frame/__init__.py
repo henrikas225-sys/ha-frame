@@ -111,7 +111,7 @@ async def edit(hass, connection, msg):
 
 async def async_setup_entry(hass, entry):
     module = "/panel-frame-assets/frame.js"
-    url = module + "?v=0.1.0"
+    url = module + "?v=0.1.1"
     if DOMAIN not in hass.data:
         store = Store(hass, 1, DOMAIN)
         data = await store.async_load() or {

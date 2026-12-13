@@ -144,7 +144,7 @@ class Gallery extends Base {
     dialog::backdrop{background:#0009}canvas{touch-action:none;cursor:move;border-radius:12px}
     footer{margin-top:12px}input[type=range]{accent-color:var(--accent)}
     </style><main><header><div><h1>Frame</h1><small>NSPanel Pro &nbsp; / &nbsp; 480 × 300</small></div>
-    <nav><button id="import">Import list</button><button class="primary" id="add">＋ Add photos</button></nav></header>
+    <nav><button id="pasteList">Paste list</button><button id="import">Import list</button><button class="primary" id="add">＋ Add photos</button></nav></header>
     <input hidden style="display:none" type="file" id="files" accept="image/*" multiple>
     <input hidden style="display:none" type="file" id="list" accept=".json">
     <details><summary>Slideshow settings</summary><form>
@@ -156,6 +156,10 @@ class Gallery extends Base {
     <label>Night brightness %<input id="night" type="number" min="10" max="100" required></label>
     <label>Sequence<select id="shuffle"><option value="false">Manual</option><option value="true">Shuffle</option></select></label>
     <button class="primary">Save settings</button></form><small>0 shows weather once per album. Night follows sun.sun.</small></details>
+    <details id="sources"><summary>Local image paths</summary>
+    <p>Paste one /local/ path per line or a JSON array. Use only your own Home Assistant images.</p>
+    <textarea rows="7" style="box-sizing:border-box;width:100%;padding:10px;border-radius:12px" aria-label="Local image paths"></textarea>
+    <button id="startImport">Preview import</button></details>
     <output role="status">Loading album…</output><h2></h2><section></section>
     <dialog><header><h2 id="count"></h2><button id="stop">Stop</button></header>
     <canvas width="480" height="300"></canvas><label>Zoom<input id="zoom" type="range" min="1" max="4" step=".01"></label>
@@ -163,6 +167,16 @@ class Gallery extends Base {
     </dialog></main>`;
     this.grid=this.$('section');
     this.$('#add').onclick=()=>this.$('#files').click();
+    this.$('#pasteList').onclick=()=>{
+      this.$('#sources').open=true;
+      this.$('textarea').focus();
+    };
+    this.$('#startImport').onclick=()=>this.run(async()=>{
+      const field=this.$('textarea');
+      await this.upload([field.value.trim()],true);
+      field.value='';
+      this.$('#sources').open=false;
+    });
     this.$('#import').onclick=()=>this.$('#list').click();
     for(const id of ['files','list'])this.$('#'+id).onchange=e=>{
       const files=Array.from(e.target.files);e.target.value='';
@@ -234,7 +248,9 @@ class Gallery extends Base {
   }
   async upload(files,list){
     if(list){
-      files=JSON.parse(await files[0].text());
+      const raw=typeof files[0]==='string'?files[0]:(await files[0].text()).trim();
+      files=raw.startsWith('[')?JSON.parse(raw):raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+      if(!Array.isArray(files)||!files.length||files.length>60)throw Error('Use 1 to 60 local paths');
       if(!Array.isArray(files)||files.some(p=>typeof p!=='string'||!/^\/local\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(jpg|jpeg|webp|png)$/i.test(p)))throw Error('Invalid local image list');
     }
     let auto=false,failed=0,last='';
