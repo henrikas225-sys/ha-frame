@@ -1,0 +1,13 @@
+{
+  "domain": "panel_frame",
+  "name": "Frame",
+  "codeowners": ["@henrikas225-sys"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "documentation": "https://github.com/henrikas225-sys/ha-frame",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/henrikas225-sys/ha-frame/issues",
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,1 @@
+{"config":{"step":{"user":{"title":"Frame","description":"Add the Frame gallery and slideshow card. Signed-in Home Assistant users can view active photos. Only administrators can manage the album."}},"abort":{"already_configured":"Frame is already configured."}}}
